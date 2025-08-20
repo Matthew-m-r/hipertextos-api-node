@@ -1,0 +1,49 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Entity {
+  id          Int      @id @default(autoincrement()) @map("EntityId")
+  entityType  String   @map("EntityType")
+  name        String   @map("Name")
+  cQuantity   Int      @map("CQuantity")
+  pDate       DateTime @map("PDate")
+  country     String?  @map("Country")
+  address     String?  @map("Address")
+  phone       String?  @map("Phone")
+  email       String?  @map("Email")
+  
+  // Relationships
+  vCodes      VCode[]
+  
+  createdAt   DateTime @default(now()) @map("CreatedAt")
+  updatedAt   DateTime @updatedAt @map("UpdatedAt")
+
+  @@map("Entities")
+}
+
+model VCode {
+  id        Int     @id @default(autoincrement()) @map("Id")
+  code      String  @map("Code")
+  iQuantity Int     @map("IQuantity") @default(0)
+  device    String? @map("Device")
+  entityId  Int     @map("EntityId")
+  
+  // Relationships
+  entity    Entity  @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now()) @map("CreatedAt")
+  updatedAt DateTime @updatedAt @map("UpdatedAt")
+
+  @@map("VCodes")
+  @@index([code])
+  @@index([entityId])
+}
